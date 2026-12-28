@@ -1,0 +1,193 @@
+/* Outfit and Plus Jakarta Sans, served from our own origin instead of Google's
+   CDN: two fewer third-party connections on first paint, and no request to a
+   Google domain from a visitor's browser. Both are variable fonts, the same
+   weight ranges the CDN link used (400–900 and 400–800), latin + latin-ext,
+   font-display: swap. Used by the landing intro, the marketing pages
+   (--site-display / --site-body) and the night auth screens (--night-*); the
+   signed-in app stays on system-ui. */
+@import "@fontsource-variable/outfit/index.css";
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
+@import "tailwindcss";
+/* Explicitly register the source tree so Tailwind v4 generates utilities for
+   every app file (pages/, layouts/, features/, components/, routes/). Without
+   this, classes used only in the newer directories are silently dropped. */
+@source "../src/**/*.{ts,tsx}";
+/* HireLens app design system (glassmorphism). Every rule inside is scoped to
+   `.hl-app`, so the landing page and auth screens below are untouched. */
+@import "./styles/tokens.css";
+@import "./styles/motion.css";
+@import "./styles/glass.css";
+@import "./styles/night.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #fff;
+  --border: #e5e4e7;
+  --code-bg: #f4f3ec;
+  --accent: #aa3bff;
+  --accent-bg: rgba(170, 59, 255, 0.1);
+  --accent-border: rgba(170, 59, 255, 0.5);
+  --social-bg: rgba(244, 243, 236, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 18px/145% var(--sans);
+  letter-spacing: 0.18px;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #9ca3af;
+    --text-h: #f3f4f6;
+    --bg: #16171d;
+    --border: #2e303a;
+    --code-bg: #1f2028;
+    --accent: #c084fc;
+    --accent-bg: rgba(192, 132, 252, 0.15);
+    --accent-border: rgba(192, 132, 252, 0.5);
+    --social-bg: rgba(47, 48, 58, 0.5);
+    --shadow:
+      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  }
+
+  #social .button-icon {
+    filter: invert(1) brightness(2);
+  }
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--c-0a0a0a);
+}
+
+/* ONE scrollbar for the whole site (design.md §11). Chrome / Edge / Safari draw
+   it from ::-webkit-scrollbar — no arrow buttons, a rounded thumb that reads on
+   both the light glass pages and the dark landing / auth pages. Firefox has no
+   such pseudo-element, so only there the standard properties are used (setting
+   them in Chrome would switch the custom bar off and bring the system one,
+   arrows and all, back). */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  background: transparent;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--c-rgb-139-144-166-a55);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: var(--r-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--c-rgb-99-102-241-a75);
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--c-rgb-79-70-229-a9);
+}
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-rgb-139-144-166-a6) transparent;
+  }
+}
+
+/* Bare element rules, scoped to @layer base so Tailwind v4's utility layer
+   (e.g. text-white on a signup <h2>) always wins the cascade regardless of
+   source order (BUG-016) — only the public landing page relies on these for
+   its own headings/code blocks. */
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--heading);
+    font-weight: 500;
+    color: var(--text-h);
+  }
+
+  h1 {
+    font-size: 56px;
+    letter-spacing: -1.68px;
+    margin: 32px 0;
+    @media (max-width: 1024px) {
+      font-size: 36px;
+      margin: 20px 0;
+    }
+  }
+  h2 {
+    font-size: 24px;
+    line-height: 118%;
+    letter-spacing: -0.24px;
+    margin: 0 0 8px;
+    @media (max-width: 1024px) {
+      font-size: 20px;
+    }
+  }
+  p {
+    margin: 0;
+  }
+
+  code,
+  .counter {
+    font-family: var(--mono);
+    display: inline-flex;
+    border-radius: var(--r-xs);
+    color: var(--text-h);
+  }
+
+  code {
+    font-size: 15px;
+    line-height: 135%;
+    padding: 4px 8px;
+    background: var(--code-bg);
+  }
+}
+
+/* Hidden super-admin gate (features/auth/LensGate.tsx): the lens "focuses". */
+@keyframes hl-lens-focus {
+  0% { transform: rotate(-90deg) scale(1); }
+  45% { transform: rotate(-90deg) scale(1.12); }
+  100% { transform: rotate(-90deg) scale(1); }
+}
+@keyframes hl-lens-spin {
+  to { transform: rotate(270deg); }
+}
+/* token-ok: the hidden login gate keeps its own timing until the auth port (Phase 4) */
+.hl-lens-focus { animation: hl-lens-focus 650ms ease-out; transform-box: fill-box; transform-origin: center; }
+/* token-ok: the hidden login gate, Phase 4 */
+.hl-lens-spin { animation: hl-lens-spin 900ms linear infinite; transform-box: fill-box; transform-origin: center; stroke-dasharray: 60 229; }
+@media (prefers-reduced-motion: reduce) {
+  .hl-lens-focus, .hl-lens-spin { animation: none; }
+}

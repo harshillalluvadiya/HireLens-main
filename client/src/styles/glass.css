@@ -1,0 +1,558 @@
+/* ============================================================================
+   HireLens — Glassmorphism design system (design.md)
+   ----------------------------------------------------------------------------
+   SCOPING NOTE (important):
+   design.md specifies a LIGHT glass theme, but the existing landing page and
+   auth screens are dark (body background is #0a0a0a in index.css). Those pages
+   are out of scope and must not change. So every token and utility here is
+   scoped under `.hl-app` — the wrapper the app shell renders. The dark landing
+   and auth pages never see these rules; inside `.hl-app` we repaint the surface
+   completely, including the background, so there is no bleed either way.
+
+   There is NO dark/light toggle. One theme (design.md §1 non-negotiable).
+   ========================================================================== */
+
+.hl-app {
+  /* --- App background: the soft gradient that makes blur read as glass --- */
+  --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #f5e9ff 40%, #e9f6ff 100%);
+  --bg-solid-fallback: #eef1f8;
+
+  /* --- Glass surfaces --- */
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.38);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-border-soft: rgba(255, 255, 255, 0.35);
+  --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.12);
+  --glass-shadow-lg: 0 12px 40px rgba(31, 38, 135, 0.18);
+  --glass-blur: 16px;
+  --glass-blur-strong: 24px;
+
+  /* --- Ink (dark text on light glass) --- */
+  --ink: #1e2233;
+  --ink-2: #4a5069;
+  --ink-muted: #8b90a6;
+  --ink-invert: #ffffff;
+
+  /* --- Brand accent --- */
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+
+  /* --- Per-role accents. `--role` is re-pointed by the role layout classes
+         below, so one set of components tints itself automatically. --- */
+  --role-candidate: #f97362;
+  --role-candidate-soft: rgba(249, 115, 98, 0.14);
+  --role-recruiter: #8b5cf6;
+  --role-recruiter-soft: rgba(139, 92, 246, 0.14);
+  --role-admin: #2da8b8;
+  --role-admin-soft: rgba(45, 168, 184, 0.14);
+  --role-superadmin: #d97706;
+  --role-superadmin-soft: rgba(217, 119, 6, 0.14);
+
+  /* Solid fills under white text (buttons, unread badges): the same hues, darkened
+     just enough for 4.5:1 with white (WCAG AA, UI polish Phase 5). Only solid
+     fills use these; text, chips, borders and rings keep the role colour. */
+  --accent-fill: #6264ee;
+  --role-candidate-fill: #bd574a;
+  --role-recruiter-fill: #8558ec;
+  --role-admin-fill: #22818d;
+  --role-superadmin-fill: #b16104;
+  --danger-fill: #cb4950;
+  --success-fill: #19855e;
+
+  /* Default role accent = brand accent (public pages). */
+  --role: var(--accent);
+  --role-soft: var(--accent-soft);
+  --role-fill: var(--accent-fill);
+
+  /* --- Semantic status --- */
+  --success: #22b07d;
+  --success-soft: rgba(34, 176, 125, 0.15);
+  --warning: #e0a83b;
+  --warning-soft: rgba(224, 168, 59, 0.15);
+  --danger: #e5535b;
+  --danger-soft: rgba(229, 83, 91, 0.15);
+  --info: #3b9ae0;
+  --info-soft: rgba(59, 154, 224, 0.15);
+
+  /* --- Pipeline stage colors --- */
+  --stage-applied: #6b7280;
+  --stage-screening: #3b9ae0;
+  --stage-interview: #8b5cf6;
+  --stage-offer: #e0a83b;
+  --stage-hired: #22b07d;
+  --stage-rejected: #e5535b;
+  --stage-withdrawn: #9aa0b4;
+  --stage-declined: #c07a3a;
+
+  /* Repaint the surface: index.css sets a dark body for the landing page. */
+  min-height: 100vh;
+  background: var(--bg-solid-fallback);
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family:
+    Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Role accent switches — applied on the role layout wrapper. */
+.hl-app.role-candidate {
+  --role: var(--role-candidate);
+  --role-soft: var(--role-candidate-soft);
+  --role-fill: var(--role-candidate-fill);
+}
+.hl-app.role-recruiter {
+  --role: var(--role-recruiter);
+  --role-soft: var(--role-recruiter-soft);
+  --role-fill: var(--role-recruiter-fill);
+}
+.hl-app.role-admin {
+  --role: var(--role-admin);
+  --role-soft: var(--role-admin-soft);
+  --role-fill: var(--role-admin-fill);
+}
+.hl-app.role-superadmin {
+  --role: var(--role-superadmin);
+  --role-soft: var(--role-superadmin-soft);
+  --role-fill: var(--role-superadmin-fill);
+}
+
+/* index.css styles bare h1/h2/code globally for the landing page. Neutralize
+   that inside the app so headings follow the design.md type scale instead. */
+.hl-app :is(h1, h2, h3, h4) {
+  font-family: inherit;
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+  line-height: 1.25;
+}
+.hl-app h1 {
+  font-size: 1.875rem;
+  font-weight: 700;
+}
+.hl-app h2 {
+  font-size: 1.125rem;
+}
+.hl-app p {
+  margin: 0;
+}
+.hl-app code {
+  font-size: inherit;
+  background: transparent;
+  padding: 0;
+}
+
+/* ============================================================================
+   The glass panel recipe (design.md §3)
+   ========================================================================== */
+
+.hl-app .glass {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--glass-shadow);
+}
+
+.hl-app .glass-strong {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong));
+  backdrop-filter: blur(var(--glass-blur-strong));
+  box-shadow: var(--glass-shadow-lg);
+}
+
+.hl-app .glass-subtle {
+  border-radius: var(--r-md);
+  border: 1px solid var(--glass-border-soft);
+  background: var(--glass-bg-subtle);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* Hover lift for interactive cards (design.md §6). */
+.hl-app .glass-hover {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .hl-app .glass-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--glass-shadow-lg);
+    background: var(--glass-bg-strong);
+  }
+}
+/* Pressed: the card settles back and shrinks a little (after :hover so it wins). */
+.hl-app .glass-hover:active {
+  transform: scale(var(--press-scale));
+}
+
+/* Fallback for browsers without backdrop-filter: make glass opaque enough to
+   stay readable (design.md §8). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hl-app .glass,
+  .hl-app .glass-strong,
+  .hl-app .glass-subtle {
+    background: var(--c-white-a92);
+  }
+}
+
+/* ============================================================================
+   Controls
+   ========================================================================== */
+
+/* NOTE ON SPECIFICITY: these rules are `.hl-app .hl-input` (0,2,0), which beats
+   a Tailwind utility like `w-48` (0,1,0). So `width` is deliberately NOT set
+   here — otherwise every control would override its own layout class and, in a
+   flex row, the wider siblings would starve the others. Width comes from the
+   utility class or the `:where()` default below, both of which lose to any
+   explicit utility. */
+.hl-app .hl-input,
+.hl-app .hl-select,
+.hl-app .hl-textarea {
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: var(--r-md);
+  border: 1px solid var(--glass-border-soft);
+  background: var(--c-white-a45);
+  /* index.css sets a 18px root font for the landing page; pin controls to the
+     design-system size instead of inheriting it. */
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-family: inherit;
+  color: var(--ink);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+/* Default to full width, but in Tailwind's `base` layer so ANY width utility
+   (w-48, sm:w-40, max-w-xs …) beats it — utilities always outrank base,
+   regardless of selector specificity or source order. */
+/* Width and padding live in `base` so any utility (w-48, pl-10, max-w-xs …)
+   overrides them — utilities always outrank base in Tailwind's cascade. */
+@layer base {
+  .hl-app .hl-input,
+  .hl-app .hl-select,
+  .hl-app .hl-textarea {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+  }
+}
+
+/* Search inputs render a UA clear button that can squeeze the text box. */
+.hl-app .hl-input[type="search"] {
+  appearance: none;
+  -webkit-appearance: none;
+}
+.hl-app .hl-input::placeholder,
+.hl-app .hl-textarea::placeholder {
+  color: var(--ink-muted);
+}
+.hl-app .hl-input:focus-visible,
+.hl-app .hl-select:focus-visible,
+.hl-app .hl-textarea:focus-visible {
+  outline: none;
+  border-color: var(--role);
+  background: var(--c-white-a7);
+  box-shadow: var(--ring-role);
+}
+.hl-app .hl-input[aria-invalid="true"],
+.hl-app .hl-textarea[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.hl-app .hl-input[aria-invalid="true"]:focus-visible,
+.hl-app .hl-textarea[aria-invalid="true"]:focus-visible {
+  box-shadow: var(--ring-danger);
+}
+/* A field that was wrong and is right now (components/ui/FormUx, BUG-001): green until it is touched again. */
+.hl-app .hl-input[data-fixed="true"],
+.hl-app .hl-textarea[data-fixed="true"] {
+  border-color: var(--success);
+}
+.hl-app .hl-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b90a6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.25rem;
+  cursor: pointer;
+}
+.hl-app .hl-select-btn {
+  display: block;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 2.5rem;
+}
+.hl-app .hl-select-btn[aria-expanded="true"] {
+  border-color: var(--role);
+  background-color: var(--c-white-a7);
+  box-shadow: var(--ring-role);
+}
+.hl-app .hl-textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+/* Consistent keyboard focus everywhere (design.md §8: keep focus rings). */
+.hl-app :is(a, button, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--role);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+.hl-app .hl-select-btn:focus-visible {
+  outline: none;
+  border-radius: var(--r-md);
+}
+
+/* ============================================================================
+   Motion — the presets, keyframes and reduced-motion rules live in motion.css.
+   What stays here is the look of the things that move.
+   ========================================================================== */
+
+/* Skeletons: translucent shimmer matching glass, not solid grey (design.md §6). */
+.hl-app .hl-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--c-white-a45);
+}
+.hl-app .hl-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--c-white-a7),
+    transparent
+  );
+  animation: hl-shimmer var(--dur-loop-shimmer) linear infinite;
+}
+
+/* BUG-002: upload bar pulses in place when progress hasn't moved in a while. */
+.hl-app .hl-upload-bar-pulse {
+  animation: hl-breathe var(--dur-loop-breathe) ease-in-out infinite;
+}
+
+.hl-app .hl-spin {
+  animation: hl-spin var(--dur-loop-spin) linear infinite;
+}
+
+/* Reduced motion: no shimmer; a loading spinner still shows it is busy (it breathes). */
+@media (prefers-reduced-motion: reduce) {
+  .hl-app .hl-skeleton::after {
+    animation: none;
+    display: none;
+  }
+  .hl-app .hl-spin {
+    animation: hl-breathe var(--dur-loop-breathe) ease-in-out infinite;
+  }
+}
+
+/* A section a KPI tile just scrolled to: the success pulse, twice. */
+.hl-app .hl-flash {
+  border-radius: var(--r-lg);
+  animation: hl-pulse-ring var(--dur-pulse) var(--ease-out) 2 both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-app .hl-flash {
+    animation: hl-pulse-wash var(--dur-pulse) var(--ease-out) both;
+  }
+}
+
+/* One-shot celebratory pop for achievement empty states (rules.md Rule 5): the
+   badge rises in and rings once, both on the presets. */
+.hl-app .hl-celebrate {
+  animation:
+    hl-pop-in var(--dur-slow) var(--ease-out) both,
+    hl-pulse-ring var(--dur-pulse) var(--ease-out) var(--dur-slow) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-app .hl-celebrate {
+    animation: hl-fade-in var(--dur-fast) var(--ease-out) both;
+  }
+}
+
+/* Utility: clamp long text without a plugin. */
+.hl-app .hl-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hl-app .hl-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* `.hl-scroll` marks an inner scroller. Its scrollbar comes from the one site-wide
+   style in index.css; setting scrollbar-width / scrollbar-color on it would turn
+   that off in Chrome and bring the system bar (with arrows) back. */
+
+/* Screen-reader-only helper for accessible labels. */
+.hl-app .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ============================================================================
+   Command palette — Ctrl+K (phases.md B13a, design.md §6)
+   glass-strong over a dimmed, blurred page; the role accent marks the row.
+   ========================================================================== */
+
+/* The overlay carries .hl-app for the tokens, not for its background: the page
+   stays visible behind it, dimmed and blurred. */
+.hl-app.hl-palette {
+  min-height: 0;
+  background: transparent;
+}
+
+.hl-app.hl-palette .hl-palette-input {
+  width: 100%;
+  min-width: 0;
+  height: 3.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1rem;
+  outline: none;
+}
+.hl-app.hl-palette .hl-palette-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.hl-app.hl-palette .hl-palette-list {
+  max-height: min(60vh, 26rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem;
+}
+.hl-app.hl-palette [cmdk-group-heading] {
+  padding: 0.5rem 0.75rem 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* A row: at least 44px tall, so it is a comfortable touch target on a phone. */
+.hl-app.hl-palette .hl-palette-item {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.75rem;
+  /* nested radius: the panel (--r-lg) minus the list's 0.5rem padding */
+  border-radius: max(0px, calc(var(--r-lg) - 0.5rem));
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  user-select: none;
+}
+.hl-app.hl-palette .hl-palette-icon {
+  display: grid;
+  height: 1.75rem;
+  width: 1.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--r-sm);
+  color: var(--ink-muted);
+}
+.hl-app.hl-palette .hl-palette-item[data-selected="true"] {
+  background: var(--role-soft);
+  color: var(--ink);
+}
+.hl-app.hl-palette .hl-palette-item[data-selected="true"] .hl-palette-icon {
+  color: var(--role);
+}
+
+.hl-app kbd {
+  border: 1px solid var(--glass-border-soft);
+  border-radius: var(--r-sm);
+  background: var(--c-white-a55);
+  padding: 0.0625rem 0.375rem;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* A card inside a Kanban column (or its skeleton) is never rounder than the column
+   (radius md): nested radius = outer - padding (UI polish Phase 5). The column's
+   12 px padding equals its radius, so the card takes the next step down, r-sm. */
+.hl-app .glass.hl-kcard {
+  border-radius: var(--r-sm);
+}
+
+/* Search by meaning on a board (B13b): matches keep full colour and get a thin
+   accent ring; the rest dim. Cards never move, so drag-and-drop stays true. */
+.hl-app .hl-card-match {
+  box-shadow:
+    0 0 0 2px var(--role),
+    var(--glass-shadow);
+}
+.hl-app .hl-card-dim {
+  opacity: 0.4;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.hl-app .hl-card-dim:hover,
+.hl-app .hl-card-dim:focus-within {
+  opacity: 0.85;
+}
+
+
+/* BUG-002: one radio look — an empty ring, and a role-coloured dot when chosen. */
+.hl-radio {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  border-radius: var(--r-full);
+  border: 2px solid var(--ink-muted);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.hl-radio:checked {
+  border-color: var(--role-fill);
+  background: radial-gradient(circle, var(--role-fill) 0 40%, transparent 45%);
+}
+.hl-radio:focus-visible {
+  outline: 2px solid var(--role-fill);
+  outline-offset: 2px;
+}
+.hl-radio:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "rootDir": "..",
+    "paths": { "@shared/*": ["../shared/*"] },
+    "noEmit": true,
+
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "esnext",
+    "lib": ["esnext"],
+    // Node types only: production runs on Node (Vercel), so src/ must not use Bun-only APIs.
+    "types": ["node"],
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true
+  },
+  "include": ["src", "api"]
+}
